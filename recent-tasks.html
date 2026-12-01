@@ -99,7 +99,7 @@ async function loadRecentTasks() {
     count.textContent = `${tasks.length} recently viewed`;
     tasksBox.innerHTML = tasks.map(task => {
         const expired = task.deadline && new Date(task.deadline).getTime() < Date.now();
-        const unavailable = task.status !== "open" || task.moderation_status !== "approved" || expired;
+        const unavailable = task.status !== "open" || task.moderation_status === "rejected" || expired;
         return `<article class="task">
             <div class="tasktop"><span class="badge">${esc(task.category || "Task")}</span><span class="budget">${formatMoney(task.budget)}</span></div>
             <h3>${esc(task.title)}</h3>
