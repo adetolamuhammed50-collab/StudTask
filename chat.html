@@ -475,6 +475,7 @@
     function createAttachmentElement(attachment) {
       const box = document.createElement("div");
       box.className = "message-attachment";
+      box.dataset.attachmentId = attachment.id;
       if (attachment.mime_type.startsWith("image/")) {
         const image = document.createElement("img");
         image.src = attachment.signedUrl;
@@ -689,6 +690,45 @@ async function getReplyPreview(id){if(!id)return null;const{data}=await supabase
                 .update({ is_read: true })
                 .eq("id", message.id)
                 .eq("receiver_id", currentUser.id);
+            }
+          }
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "message_attachments",
+            filter: `task_id=eq.${currentTask.id}`
+          },
+          async payload => {
+            const attachment = payload.new;
+            if (!attachment || attachment.task_id !== currentTask.id) return;
+
+            const row = document.querySelector(`[data-message-id="${CSS.escape(String(attachment.message_id))}"]`);
+            if (!row) {
+              const { data: parentMessage, error } = await supabaseClient
+                .from("messages")
+                .select("id,task_id,sender_id,receiver_id,message,is_read,reply_to_id,created_at")
+                .eq("id", attachment.message_id)
+                .maybeSingle();
+              if (!error && parentMessage && (parentMessage.sender_id === currentUser.id || parentMessage.receiver_id === currentUser.id)) {
+                await renderMessage(parentMessage);
+                scrollToBottom();
+              }
+              return;
+            }
+
+            const bubble = row.querySelector(".bubble");
+            if (!bubble || bubble.querySelector(`[data-attachment-id="${CSS.escape(String(attachment.id))}"]`)) return;
+            const loaded = await loadMessageAttachments(attachment.message_id);
+            const item = loaded.find(file => String(file.id) === String(attachment.id));
+            if (item) {
+              const element = createAttachmentElement(item);
+              element.dataset.attachmentId = item.id;
+              const meta = bubble.querySelector(".message-meta");
+              bubble.insertBefore(element, meta || null);
+              scrollToBottom();
             }
           }
         )
