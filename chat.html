@@ -326,13 +326,18 @@
 
     const blockedWords = ["fuck", "fucking", "fucked", "shit", "bullshit", "bitch", "bastard", "asshole", "dickhead", "motherfucker", "slut", "whore"];
 
+    function isDirectPaymentAgreed() {
+      return paymentArrangement?.taskee_choice === "direct" &&
+        paymentArrangement?.tasker_choice === "direct";
+    }
+
     function containsContactInfo(text) {
       const normalized = normalizeForCheck(text);
       if (normalized.includes("whatsapp") || normalized.includes("wa.me")) return true;
-      const digitsOnly = normalized.replace(/[\s().+\-]/g, "");
-      if (/(?:234|0)(?:70|80|81|90|91)\d{8}/.test(digitsOnly)) return true;
-      if (/\d{10,}/.test(digitsOnly)) return true;
-      return /\b(?:account|acct|account\s*no|account\s*number)\b[\s:#-]*\d{8,}/i.test(text);
+      const digitsOnly = normalized.replace(/[\\s().+\\-]/g, "");
+      if (/(?:234|0)(?:70|80|81|90|91)\\d{8}/.test(digitsOnly)) return true;
+      if (/\\d{10,}/.test(digitsOnly)) return true;
+      return /\\b(?:account|acct|account\\s*no|account\\s*number)\\b[\\s:#-]*\\d{8,}/i.test(text);
     }
 
     function validateMessage(text) {
@@ -344,8 +349,8 @@
           return { allowed: false, reason: "Please keep the chat respectful. That language isn't allowed on StudTask." };
         }
       }
-      if (containsContactInfo(text)) {
-        return { allowed: false, reason: "For your safety, phone numbers, bank/account numbers and WhatsApp/contact details cannot be shared in StudTask chat." };
+      if (!isDirectPaymentAgreed() && containsContactInfo(text)) {
+        return { allowed: false, reason: "Phone numbers, bank/account numbers and WhatsApp/contact details are only allowed after both participants agree to Direct Payment." };
       }
       return { allowed: true, reason: "" };
     }
