@@ -687,6 +687,19 @@ async function getReplyPreview(id){if(!id)return null;const{data}=await supabase
             }
           }
         )
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "task_payment_arrangements",
+            filter: `task_id=eq.${currentTask.id}`
+          },
+          async () => {
+            try { await loadPaymentArrangement(); }
+            catch (error) { console.warn("Payment arrangement refresh failed:", error); }
+          }
+        )
         .subscribe(status => {
           if (status === "SUBSCRIBED") {
             realtimeConnected = true;
