@@ -41,7 +41,7 @@ async function loadSaved(){
  if(!session){location.href="login.html";return}
  const{data,error}=await supabaseClient.from("saved_tasks").select("task_id,created_at,tasks(id,title,description,category,location,budget,deadline,status,moderation_status)").eq("user_id",session.user.id).order("created_at",{ascending:false});
  if(error){list.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><h2>Couldn\'t load saved tasks</h2><p>'+esc("Something went wrong. Please try again.")+'</p></div>';return}
- const tasks=(data||[]).map(row=>row.tasks).filter(task=>task&&task.status==="open"&&task.moderation_status==="approved"&&new Date(task.deadline)>=new Date());
+ const tasks=(data||[]).map(row=>row.tasks).filter(task=>task&&task.status==="open"&&task.moderation_status!=="rejected"&&new Date(task.deadline)>=new Date());
  render(tasks);
 }
 loadSaved();
