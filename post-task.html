@@ -336,9 +336,6 @@ async function postTask() {
     });
 
     if (taskError || !createdTaskId) {
-      if (taskError?.message === "INSUFFICIENT_BALANCE" || taskError?.code === "P0001" && taskError?.message?.includes("INSUFFICIENT_BALANCE")) {
-        throw new Error("INSUFFICIENT_BALANCE");
-      }
       throw new Error(taskError?.message || "Could not create task.");
     }
 
