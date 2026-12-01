@@ -305,7 +305,7 @@ function campusLabel(task) {
 }
 
 function matches(task) {
-    if (task.status !== "open" || task.moderation_status !== "approved" || expired(task.deadline)) return false;
+    if (task.status !== "open" || task.moderation_status === "rejected" || expired(task.deadline)) return false;
     return true;
 }
 function sortTasks(tasks) {
@@ -447,7 +447,7 @@ async function loadTasks(reset = false) {
     if (!hasMore) return;
     loading = true; loadMore.disabled = true; loadMore.textContent = "Loading...";
     const from = page * PAGE_SIZE, to = from + PAGE_SIZE - 1;
-    let query = supabaseClient.from("tasks").select(`id,user_id,title,description,location,category,budget,deadline,created_at,status,moderation_status,university_id,university_other,campus_id,campus_other,university:universities(id,name,short_name),campus:campuses(id,name)`).eq("status","open").eq("moderation_status","approved");
+    let query = supabaseClient.from("tasks").select(`id,user_id,title,description,location,category,budget,deadline,created_at,status,moderation_status,university_id,university_other,campus_id,campus_other,university:universities(id,name,short_name),campus:campuses(id,name)`).eq("status","open");
     const q = searchInput.value.trim();
     if (q) { const safe = q.replace(/[%_]/g,"\\$&").replace(/,/g," "); query = query.or(`title.ilike.%${safe}%,description.ilike.%${safe}%,location.ilike.%${safe}%,category.ilike.%${safe}%`); }
     if (scope.value === "university" && profileData?.university_id) query = query.eq("university_id",profileData.university_id);
@@ -467,7 +467,7 @@ async function loadTasks(reset = false) {
     else query=query.order("created_at",{ascending:false});
     const {data,error}=await query.range(from,to);
     if(error){tasksBox.innerHTML=`<div class="empty"><b>Couldn't load tasks</b><span>${esc(error.message)}</span></div>`;loading=false;loadMore.disabled=false;loadMore.textContent="Load more tasks";return;}
-    const fresh=(data||[]).filter(task=>task.status==="open"&&task.moderation_status==="approved"&&!expired(task.deadline));
+    const fresh=(data||[]).filter(task=>task.status==="open"&&task.moderation_status!=="rejected"&&!expired(task.deadline));
     allTasks=allTasks.concat(fresh); hasMore=(data||[]).length===PAGE_SIZE; page+=1; render(); loading=false; loadMore.disabled=false; loadMore.textContent=hasMore?"Load more tasks":"All tasks loaded";
 }
 function applyFilters() {
@@ -555,7 +555,7 @@ function setupRealtime() {
         .channel("find-tasks-live")
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "tasks" }, payload => {
             const task = payload.new;
-            if (task.status === "open" && task.moderation_status === "approved" && !expired(task.deadline)) {
+            if (task.status === "open" && task.moderation_status !== "rejected" && !expired(task.deadline)) {
                 newTaskCount += 1;
                 newBar.textContent = `✨ ${newTaskCount} new task${newTaskCount === 1 ? "" : "s"} available — tap to refresh`;
                 newBar.style.display = "block";
