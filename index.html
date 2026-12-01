@@ -839,7 +839,6 @@
         .from("tasks")
         .select("id,title,category,location,budget,status,moderation_status,deadline,created_at")
         .eq("status", "open")
-        .eq("moderation_status", "approved")
         .order("created_at", { ascending: false })
         .limit(3);
 
