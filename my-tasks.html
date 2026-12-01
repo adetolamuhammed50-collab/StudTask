@@ -242,7 +242,7 @@ async function loadTasks() {
         const rejected = task.moderation_status === "rejected";
         const approved = task.moderation_status === "approved";
         const statusText = pending
-            ? "⏳ Awaiting Approval"
+            ? "🟢 Live · Admin Review Pending"
             : rejected
                 ? "❌ Rejected"
                 : escapeHTML(formatStatus(task.status));
@@ -256,7 +256,7 @@ async function loadTasks() {
                 <p>⏰ ${formatDeadline(task.deadline)}</p>
                 <span class="status ${statusClass}">${statusText}</span>
                 ${rejected && task.moderation_note ? `<p class="moderation-note">Reason: ${escapeHTML(task.moderation_note)}</p>` : ""}
-                ${pending ? '<p style="color:#9a6b00;font-size:12px;margin-top:8px">Your task is waiting for admin approval before other users can see it.</p>' : ""}
+                ${pending ? '<p style="color:#9a6b00;font-size:12px;margin-top:8px">Your task is already visible to students. Admins have been notified and can remove it if it violates the guidelines.</p>' : ""}
                 ${approved && task.status === "open" ? '<p style="color:#16834b;font-size:12px;margin-top:8px">Your task is approved and visible to eligible users.</p>' : ""}
             </div>
         `;
