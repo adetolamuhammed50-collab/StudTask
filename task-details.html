@@ -354,7 +354,19 @@ async function reportTask(){
 function renderActions(){
   const box=$("actionContent");const status=normalizeStatus(currentTask.status);const managementBox=$("managementContent");
   if(managementBox){let managementHtml="";if(isOwner()&&status==="open"&&!currentTask.runner_id){managementHtml+=`<button class="action-btn danger-btn" type="button" id="deleteTaskBtn">🗑 Delete Task</button><div class="safety-note">You can delete this task while it is still open and has no runner.</div>`}if(isParticipant()&&currentTask.runner_id){managementHtml+=`<button class="action-btn danger-btn" type="button" id="reportTaskBtn">⚑ Report Task / User</button><div class="safety-note">Use this if there is a serious problem with the task or the other participant.</div>`}managementBox.innerHTML=managementHtml;if($("deleteTaskBtn"))$("deleteTaskBtn").addEventListener("click",deleteTask);if($("reportTaskBtn"))$("reportTaskBtn").addEventListener("click",reportTask)}
-  if(status==="open"){renderApplicantActions();return}
+  if(status==="open"){
+    if(currentTask.runner_id){
+      const html=isOwner()
+        ? `<div class="helper-text">A runner has been selected for this task.</div>${canUseChat()?'<button class="action-btn chat-btn" type="button" id="chatBtn">💬 Open Task Chat</button>':''}`
+        : isRunner()
+          ? `<div class="helper-text">You have been selected as the runner for this task.</div><button class="action-btn chat-btn" type="button" id="chatBtn">💬 Open Task Chat</button>`
+          : `<div class="helper-text">This task has already been assigned to a runner.</div>`;
+      box.innerHTML=html;
+      if($("chatBtn"))$("chatBtn").addEventListener("click",()=>window.location.href="chat.html?id="+encodeURIComponent(currentTask.id));
+      return;
+    }
+    renderApplicantActions();return;
+  }
   if(status==="accepted"){
     let html="";
     if(isRunner())html+=`<button class="action-btn chat-btn" type="button" id="startTaskBtn">▶ Start Task</button><div class="helper-text">Start the task when you are ready to begin working.</div>`;else if(isOwner())html+=`<div class="helper-text">Your runner has been selected. They can now start the task.</div>`;
